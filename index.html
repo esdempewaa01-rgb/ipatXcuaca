@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ramalan Cuaca Indonesia</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Reset dan variabel */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #1a73e8;
+            --secondary: #34a853;
+            --danger: #ea4335;
+            --warning: #fbbc05;
+            --dark: #202124;
+            --light: #f8f9fa;
+            --gray: #5f6368;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --radius: 12px;
+            --transition: all 0.3s ease;
+            --ipat-color: #9c27b0;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: var(--dark);
+            min-height: 100vh;
+            padding-bottom: 40px;
+        }
+        
+        /* Container utama */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            animation: fadeIn 1s ease-out;
+            position: relative;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+        
+        .logo i {
+            font-size: 2.8rem;
+            color: var(--primary);
+        }
+        
+        h1 {
+            color: var(--primary);
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: var(--gray);
+            font-size: 1.1rem;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        /* Credit */
+        .credit {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(45deg, var(--ipat-color), #673ab7);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            animation: pulse 2s infinite;
+        }
+        
+        .credit i {
+            font-size: 0.8rem;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        /* Pencarian */
+        .search-container {
+            display: flex;
+            justify-content: center;
+            margin: 30px 0;
+            animation: slideUp 0.8s ease-out;
+        }
+        
+        .search-box {
+            display: flex;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: var(--shadow);
+            border-radius: 50px;
+            overflow: hidden;
+        }
+        
+        .search-box input {
+            flex: 1;
+            padding: 18px 25px;
+            border: none;
+            font-size: 1.1rem;
+            outline: none;
+            background-color: white;
+        }
+        
+        .search-box button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0 30px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: var(--transition);
+        }
+        
+        .search-box button:hover {
+            background-color: #0d5bb5;
+        }
+        
+        /* Cuaca saat ini */
+        .current-weather {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 30px;
+            margin-bottom: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            animation: fadeIn 1.2s ease-out;
+            position: relative;
+        }
+        
+        .weather-main {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+        
+        .weather-icon {
+            font-size: 5rem;
+            color: var(--primary);
+        }
+        
+        .temperature {
+            font-size: 4rem;
+            font-weight: 700;
+            color: var(--dark);
+            line-height: 1;
+        }
+        
+        .weather-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .detail-item i {
+            font-size: 1.5rem;
+            color: var(--primary);
+            width: 30px;
+        }
+        
+        /* Prediksi harian */
+        .forecast-section {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 30px;
+            margin-bottom: 30px;
+            animation: fadeIn 1.4s ease-out;
+        }
+        
+        .section-title {
+            font-size: 1.8rem;
+            color: var(--primary);
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title i {
+            color: var(--ipat-color);
+        }
+        
+        .forecast-days {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 20px;
+        }
+        
+        .forecast-day {
+            background-color: white;
+            border-radius: var(--radius);
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            transition: var(--transition);
+        }
+        
+        .forecast-day:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .day-name {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+        
+        .day-date {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+        
+        .day-icon {
+            font-size: 2.5rem;
+            margin: 15px 0;
+            color: var(--primary);
+        }
+        
+        .day-temp {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+        
+        /* Peta cuaca */
+        .weather-map {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 30px;
+            margin-bottom: 30px;
+            animation: fadeIn 1.6s ease-out;
+        }
+        
+        .map-container {
+            height: 400px;
+            background: linear-gradient(to bottom, #87CEEB, #E0F6FF);
+            border-radius: var(--radius);
+            margin-top: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .map-overlay {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 10;
+        }
+        
+        /* Info kota */
+        .cities-section {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 30px;
+            margin-bottom: 30px;
+            animation: fadeIn 1.8s ease-out;
+        }
+        
+        .cities-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        
+        .city-card {
+            background-color: white;
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .city-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .city-card:hover::before {
+            content: "Klik untuk detail";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(45deg, var(--ipat-color), #673ab7);
+            color: white;
+            text-align: center;
+            padding: 5px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .city-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .city-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .city-temp {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .city-weather {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        /* Footer */
+        footer {
+            text-align: center;
+            color: white;
+            padding: 25px;
+            margin-top: 40px;
+            font-size: 0.9rem;
+            position: relative;
+        }
+        
+        .footer-credit {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .footer-credit span {
+            background: linear-gradient(45deg, var(--ipat-color), #673ab7);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+        
+        /* Animasi */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Responsif */
+        @media (max-width: 992px) {
+            .current-weather {
+                flex-direction: column;
+                gap: 30px;
+                text-align: center;
+            }
+            
+            .weather-main {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .temperature {
+                font-size: 3.5rem;
+            }
+            
+            .credit {
+                position: relative;
+                top: 0;
+                right: 0;
+                margin: 10px auto;
+                width: fit-content;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+            }
+            
+            .forecast-days {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+            
+            .cities-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+            
+            .credit {
+                font-size: 0.8rem;
+                padding: 6px 12px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .container {
+                padding: 15px;
+            }
+            
+            header, .current-weather, .forecast-section, .weather-map, .cities-section {
+                padding: 20px;
+            }
+            
+            .search-box input {
+                padding: 15px 20px;
+            }
+            
+            .temperature {
+                font-size: 3rem;
+            }
+            
+            .forecast-days {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .cities-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .map-container {
+                height: 300px;
+            }
+            
+            .credit {
+                font-size: 0.7rem;
+            }
+        }
+        
+        /* Utility classes */
+        .text-center {
+            text-align: center;
+        }
+        
+        .mb-20 {
+            margin-bottom: 20px;
+        }
+        
+        .mt-20 {
+            margin-top: 20px;
+        }
+        
+        .flex-center {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        /* Loading spinner */
+        .loader {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--primary);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 30px auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Weather condition colors */
+        .sunny {
+            color: #fbbc05;
+        }
+        
+        .cloudy {
+            color: #5f6368;
+        }
+        
+        .rainy {
+            color: #1a73e8;
+        }
+        
+        .stormy {
+            color: #ea4335;
+        }
+        
+        /* Map legend */
+        .map-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+        
+        /* Styling khusus untuk credit ipat */
+        .ipat-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: linear-gradient(45deg, var(--ipat-color), #673ab7);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-left: 5px;
+            vertical-align: middle;
+        }
+        
+        .ipat-watermark {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            opacity: 0.1;
+            font-size: 5rem;
+            color: var(--ipat-color);
+            z-index: -1;
+            pointer-events: none;
+            transform: rotate(-15deg);
+        }
+    </style>
+</head>
+<body>
+    <!-- Watermark -->
+    <div class="ipat-watermark">
+        <i class="fas fa-code"></i> ipat
+    </div>
+    
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="credit">
+                <i class="fas fa-code"></i> create by ipat
+            </div>
+            
+            <div class="logo">
+                <i class="fas fa-cloud-sun"></i>
+                <h1>Ramalan Cuaca Indonesia</h1>
+            </div>
+            <p class="subtitle">
+                Dapatkan informasi cuaca terkini dan prediksi untuk seluruh wilayah Indonesia. Pantau kondisi cuaca, suhu, kelembaban, kecepatan angin, dan informasi penting lainnya untuk perencanaan aktivitas Anda.
+            </p>
+        </header>
+        
+        <!-- Pencarian -->
+        <div class="search-container">
+            <div class="search-box">
+                <input type="text" id="citySearch" placeholder="Cari kota di Indonesia (contoh: Jakarta, Bandung, Surabaya)">
+                <button id="searchBtn"><i class="fas fa-search"></i> Cari</button>
+            </div>
+        </div>
+        
+        <!-- Cuaca saat ini -->
+        <section class="current-weather">
+            <div class="weather-main">
+                <div>
+                    <i class="fas fa-cloud-sun weather-icon sunny"></i>
+                </div>
+                <div>
+                    <h2 id="currentCity">Jakarta</h2>
+                    <p id="currentDate">Sabtu, 15 Juni 2024</p>
+                    <div class="temperature" id="currentTemp">28°C</div>
+                    <p id="currentCondition">Berawan sebagian</p>
+                </div>
+            </div>
+            
+            <div class="weather-details">
+                <div class="detail-item">
+                    <i class="fas fa-temperature-high"></i>
+                    <div>
+                        <p class="detail-label">Terasa Seperti</p>
+                        <p class="detail-value" id="feelsLike">30°C</p>
+                    </div>
+                </div>
+                <div class="detail-item">
+                    <i class="fas fa-tint"></i>
+                    <div>
+                        <p class="detail-label">Kelembaban</p>
+                        <p class="detail-value" id="humidity">78%</p>
+                    </div>
+                </div>
+                <div class="detail-item">
+                    <i class="fas fa-wind"></i>
+                    <div>
+                        <p class="detail-label">Angin</p>
+                        <p class="detail-value" id="windSpeed">12 km/jam</p>
+                    </div>
+                </div>
+                <div class="detail-item">
+                    <i class="fas fa-compress-alt"></i>
+                    <div>
+                        <p class="detail-label">Tekanan</p>
+                        <p class="detail-value" id="pressure">1013 hPa</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Prediksi 7 hari -->
+        <section class="forecast-section">
+            <h2 class="section-title">
+                <i class="fas fa-calendar-alt"></i>
+                Prediksi 7 Hari Ke Depan
+            </h2>
+            <div class="forecast-days" id="forecastContainer">
+                <!-- Data prediksi akan dimasukkan oleh JavaScript -->
+            </div>
+        </section>
+        
+        <!-- Peta cuaca Indonesia -->
+        <section class="weather-map">
+            <h2 class="section-title">
+                <i class="fas fa-map-marked-alt"></i>
+                Peta Cuaca Indonesia
+            </h2>
+            <p class="mb-20">Peta menunjukkan kondisi cuaca terkini di berbagai wilayah Indonesia.</p>
+            
+            <div class="map-container">
+                <div class="map-overlay">
+                    <h3>Legenda Cuaca</h3>
+                    <div class="map-legend">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: #fbbc05;"></div>
+                            <span>Cerah</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: #5f6368;"></div>
+                            <span>Berawan</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: #1a73e8;"></div>
+                            <span>Hujan</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: #ea4335;"></div>
+                            <span>Badai</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="map-notes text-center mt-20">
+                <p><i class="fas fa-info-circle"></i> Peta ini menunjukkan perkiraan kondisi cuaca di berbagai wilayah Indonesia. Data diperbarui setiap jam.</p>
+            </div>
+        </section>
+        
+        <!-- Kota-kota utama -->
+        <section class="cities-section">
+            <h2 class="section-title">
+                <i class="fas fa-city"></i>
+                Kondisi Cuaca Kota-Kota Utama
+            </h2>
+            <div class="cities-grid" id="citiesContainer">
+                <!-- Data kota akan dimasukkan oleh JavaScript -->
+            </div>
+        </section>
+        
+        <!-- Footer -->
+        <footer>
+            <p>© 2024 Ramalan Cuaca Indonesia. Data cuaca disimulasikan untuk keperluan demonstrasi.</p>
+            <div class="footer-credit">
+                <i class="fas fa-heart" style="color:#ea4335;"></i>
+                Dikembangkan dengan penuh semangat oleh
+                <span>ipat</span>
+                <i class="fas fa-code"></i>
+            </div>
+            <p class="mt-20">Aplikasi ini dibuat sebagai demonstrasi kemampuan front-end development</p>
+        </footer>
+    </div>
+
+    <script>
+        // Data cuaca untuk kota-kota di Indonesia
+        const weatherData = {
+            "Jakarta": {
+                current: {
+                    temp: 28,
+                    condition: "Berawan sebagian",
+                    icon: "cloud-sun",
+                    feelsLike: 30,
+                    humidity: 78,
+                    windSpeed: 12,
+                    pressure: 1013
+                },
+                forecast: [
+                    { day: "Minggu", date: "16 Jun", temp: 29, condition: "Cerah", icon: "sun" },
+                    { day: "Senin", date: "17 Jun", temp: 30, condition: "Cerah", icon: "sun" },
+                    { day: "Selasa", date: "18 Jun", temp: 28, condition: "Berawan", icon: "cloud" },
+                    { day: "Rabu", date: "19 Jun", temp: 27, condition: "Hujan Ringan", icon: "cloud-rain" },
+                    { day: "Kamis", date: "20 Jun", temp: 27, condition: "Hujan", icon: "cloud-showers-heavy" },
+                    { day: "Jumat", date: "21 Jun", temp: 28, condition: "Berawan", icon: "cloud" },
+                    { day: "Sabtu", date: "22 Jun", temp: 29, condition: "Cerah", icon: "sun" }
+                ]
+            },
+            "Bandung": {
+                current: {
+                    temp: 22,
+                    condition: "Cerah",
+                    icon: "sun",
+                    feelsLike: 23,
+                    humidity: 75,
+                    windSpeed: 8,
+                    pressure: 1010
+                },
+                forecast: [
+                    { day: "Minggu", date: "16 Jun", temp: 23, condition: "Cerah", icon: "sun" },
+                    { day: "Senin", date: "17 Jun", temp: 22, condition: "Berawan", icon: "cloud" },
+                    { day: "Selasa", date: "18 Jun", temp: 21, condition: "Hujan Ringan", icon: "cloud-rain" },
+                    { day: "Rabu", date: "19 Jun", temp: 20, condition: "Hujan", icon: "cloud-showers-heavy" },
+                    { day: "Kamis", date: "20 Jun", temp: 21, condition: "Berawan", icon: "cloud" },
+                    { day: "Jumat", date: "21 Jun", temp: 22, condition: "Cerah", icon: "sun" },
+                    { day: "Sabtu", date: "22 Jun", temp: 23, condition: "Cerah", icon: "sun" }
+                ]
+            },
+            "Surabaya": {
+                current: {
+                    temp: 31,
+                    condition: "Cerah",
+                    icon: "sun",
+                    feelsLike: 34,
+                    humidity: 65,
+                    windSpeed: 10,
+                    pressure: 1011
+                },
+                forecast: [
+                    { day: "Minggu", date: "16 Jun", temp: 32, condition: "Cerah", icon: "sun" },
+                    { day: "Senin", date: "17 Jun", temp: 32, condition: "Cerah", icon: "sun" },
+                    { day: "Selasa", date: "18 Jun", temp: 31, condition: "Berawan", icon: "cloud" },
+                    { day: "Rabu", date: "19 Jun", temp: 30, condition: "Hujan Petir", icon: "bolt" },
+                    { day: "Kamis", date: "20 Jun", temp: 31, condition: "Berawan", icon: "cloud" },
+                    { day: "Jumat", date: "21 Jun", temp: 32, condition: "Cerah", icon: "sun" },
+                    { day: "Sabtu", date: "22 Jun", temp: 32, condition: "Cerah", icon: "sun" }
+                ]
+            },
+            "Medan": {
+                current: {
+                    temp: 29,
+                    condition: "Hujan Ringan",
+                    icon: "cloud-rain",
+                    feelsLike: 31,
+                    humidity: 85,
+                    windSpeed: 6,
+                    pressure: 1012
+                },
+                forecast: [
+                    { day: "Minggu", date: "16 Jun", temp: 28, condition: "Hujan", icon: "cloud-showers-heavy" },
+                    { day: "Senin", date: "17 Jun", temp: 28, condition: "Hujan", icon: "cloud-showers-heavy" },
+                    { day: "Selasa", date: "18 Jun", temp: 29, condition: "Berawan", icon: "cloud" },
+                    { day: "Rabu", date: "19 Jun", temp: 29, condition: "Berawan", icon: "cloud" },
+                    { day: "Kamis", date: "20 Jun", temp: 30, condition: "Cerah", icon: "sun" },
+                    { day: "Jumat", date: "21 Jun", temp: 30, condition: "Cerah", icon: "sun" },
+                    { day: "Sabtu", date: "22 Jun", temp: 29, condition: "Berawan", icon: "cloud" }
+                ]
+            },
+            "Makassar": {
+                current: {
+                    temp: 30,
+                    condition: "Cerah",
+                    icon: "sun",
+                    feelsLike: 33,
+                    humidity: 70,
+                    windSpeed: 15,
+                    pressure: 1010
+                },
+                forecast: [
+                    { day: "Minggu", date: "16 Jun", temp: 31, condition: "Cerah", icon: "sun" },
+                    { day: "Senin", date: "17 Jun", temp: 31, condition: "Cerah", icon: "sun" },
+                    { day: "Selasa", date: "18 Jun", temp: 30, condition: "Berawan", icon: "cloud" },
+                    { day: "Rabu", date: "19 Jun", temp: 29, condition: "Hujan Ringan", icon: "cloud-rain" },
+                    { day: "Kamis", date: "20 Jun", temp: 30, condition: "Berawan", icon: "cloud" },
+                    { day: "Jumat", date: "21 Jun", temp: 31, condition: "Cerah", icon: "sun" },
+                    { day: "Sabtu", date: "22 Jun", temp: 31, condition: "Cerah", icon: "sun" }
+                ]
+            },
+            "Yogyakarta": {
+                current: {
+                    temp: 26,
+                    condition: "Berawan",
+                    icon: "cloud",
+                    feelsLike: 28,
+                    humidity: 80,
+                    windSpeed: 7,
+                    pressure: 1012
+                },
+                forecast: [
+                    { day: "Minggu", date: "16 Jun", temp: 27, condition: "Cerah", icon: "sun" },
+                    { day: "Senin", date: "17 Jun", temp: 26, condition: "Berawan", icon: "cloud" },
+                    { day: "Selasa", date: "18 Jun", temp: 25, condition: "Hujan", icon: "cloud-showers-heavy" },
+                    { day: "Rabu", date: "19 Jun", temp: 25, condition: "Hujan", icon: "cloud-showers-heavy" },
+                    { day: "Kamis", date: "20 Jun", temp: 26, condition: "Berawan", icon: "cloud" },
+                    { day: "Jumat", date: "21 Jun", temp: 27, condition: "Cerah", icon: "sun" },
+                    { day: "Sabtu", date: "22 Jun", temp: 27, condition: "Cerah", icon: "sun" }
+                ]
+            },
+            "Bali": {
+                current: {
+                    temp: 29,
+                    condition: "Cerah",
+                    icon: "sun",
+                    feelsLike: 32,
+                    humidity: 75,
+                    windSpeed: 12,
+                    pressure: 1011
+                },
+                forecast: [
+                    { day: "Minggu", date: "16 Jun", temp: 30, condition: "Cerah", icon: "sun" },
+                    { day: "Senin", date: "17 Jun", temp: 30, condition: "Cerah", icon: "sun" },
+                    { day: "Selasa", date: "18 Jun", temp: 29, condition: "Berawan", icon: "cloud" },
+                    { day: "Rabu", date: "19 Jun", temp: 28, condition: "Hujan Ringan", icon: "cloud-rain" },
+                    { day: "Kamis", date: "20 Jun", temp: 29, condition: "Berawan", icon: "cloud" },
+                    { day: "Jumat", date: "21 Jun", temp: 30, condition: "Cerah", icon: "sun" },
+                    { day: "Sabtu", date: "22 Jun", temp: 30, condition: "Cerah", icon: "sun" }
+                ]
+            },
+            "Semarang": {
+                current: {
+                    temp: 27,
+                    condition: "Berawan",
+                    icon: "cloud",
+                    feelsLike: 29,
+                    humidity: 78,
+                    windSpeed: 9,
+                    pressure: 1012
+                },
+                forecast: [
+                    { day: "Minggu", date: "16 Jun", temp: 28, condition: "Cerah", icon: "sun" },
+                    { day: "Senin", date: "17 Jun", temp: 27, condition: "Berawan", icon: "cloud" },
+                    { day: "Selasa", date: "18 Jun", temp: 26, condition: "Hujan", icon: "cloud-showers-heavy" },
+                    { day: "Rabu", date: "19 Jun", temp: 26, condition: "Hujan", icon: "cloud-showers-heavy" },
+                    { day: "Kamis", date: "20 Jun", temp: 27, condition: "Berawan", icon: "cloud" },
+                    { day: "Jumat", date: "21 Jun", temp: 28, condition: "Cerah", icon: "sun" },
+                    { day: "Sabtu", date: "22 Jun", temp: 28, condition: "Cerah", icon: "sun" }
+                ]
+            }
+        };
+
+        // Data kota utama untuk ditampilkan
+        const majorCities = [
+            { name: "Jakarta", temp: 28, condition: "Berawan sebagian", icon: "cloud-sun" },
+            { name: "Bandung", temp: 22, condition: "Cerah", icon: "sun" },
+            { name: "Surabaya", temp: 31, condition: "Cerah", icon: "sun" },
+            { name: "Medan", temp: 29, condition: "Hujan Ringan", icon: "cloud-rain" },
+            { name: "Makassar", temp: 30, condition: "Cerah", icon: "sun" },
+            { name: "Yogyakarta", temp: 26, condition: "Berawan", icon: "cloud" },
+            { name: "Bali", temp: 29, condition: "Cerah", icon: "sun" },
+            { name: "Semarang", temp: 27, condition: "Berawan", icon: "cloud" }
+        ];
+
+        // Fungsi untuk mendapatkan tanggal dan waktu sekarang
+        function getCurrentDate() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            return now.toLocaleDateString('id-ID', options);
+        }
+
+        // Fungsi untuk mengupdate cuaca saat ini
+        function updateCurrentWeather(city) {
+            const cityData = weatherData[city];
+            if (!cityData) return;
+            
+            const current = cityData.current;
+            
+            // Update elemen DOM
+            document.getElementById('currentCity').textContent = city;
+            document.getElementById('currentDate').textContent = getCurrentDate();
+            document.getElementById('currentTemp').textContent = `${current.temp}°C`;
+            document.getElementById('currentCondition').textContent = current.condition;
+            document.getElementById('feelsLike').textContent = `${current.feelsLike}°C`;
+            document.getElementById('humidity').textContent = `${current.humidity}%`;
+            document.getElementById('windSpeed').textContent = `${current.windSpeed} km/jam`;
+            document.getElementById('pressure').textContent = `${current.pressure} hPa`;
+            
+            // Update ikon cuaca
+            const weatherIcon = document.querySelector('.weather-icon');
+            weatherIcon.className = `fas fa-${current.icon} weather-icon`;
+            
+            // Tambahkan kelas warna berdasarkan kondisi cuaca
+            weatherIcon.classList.remove('sunny', 'cloudy', 'rainy', 'stormy');
+            if (current.icon.includes('sun')) {
+                weatherIcon.classList.add('sunny');
+            } else if (current.icon.includes('cloud')) {
+                weatherIcon.classList.add('cloudy');
+            } else if (current.icon.includes('rain') || current.icon.includes('showers')) {
+                weatherIcon.classList.add('rainy');
+            } else if (current.icon.includes('bolt')) {
+                weatherIcon.classList.add('stormy');
+            }
+            
+            // Tampilkan pesan bahwa data diperbarui oleh ipat
+            showIpatNotification(`Data cuaca untuk ${city} berhasil diperbarui`);
+        }
+
+        // Fungsi untuk menampilkan notifikasi dari ipat
+        function showIpatNotification(message) {
+            // Cek jika sudah ada notifikasi sebelumnya, hapus
+            const existingNotification = document.querySelector('.ipat-notification');
+            if (existingNotification) {
+                existingNotification.remove();
+            }
+            
+            // Buat elemen notifikasi baru
+            const notification = document.createElement('div');
+            notification.className = 'ipat-notification';
+            notification.innerHTML = `
+                <div style="
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: linear-gradient(45deg, var(--ipat-color), #673ab7);
+                    color: white;
+                    padding: 15px 20px;
+                    border-radius: 10px;
+                    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+                    z-index: 1000;
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    animation: slideInRight 0.5s ease-out;
+                    max-width: 350px;
+                ">
+                    <i class="fas fa-bell" style="font-size: 1.2rem;"></i>
+                    <div>
+                        <strong>create by ipat</strong><br>
+                        <span style="font-size: 0.9rem;">${message}</span>
+                    </div>
+                    <button onclick="this.parentElement.remove()" style="
+                        background: none;
+                        border: none;
+                        color: white;
+                        cursor: pointer;
+                        margin-left: auto;
+                    ">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Hapus notifikasi setelah 5 detik
+            setTimeout(() => {
+                if (notification.parentElement) {
+                    notification.remove();
+                }
+            }, 5000);
+        }
+
+        // Tambahkan CSS untuk animasi notifikasi
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideInRight {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Fungsi untuk menampilkan prediksi cuaca
+        function displayForecast(city) {
+            const cityData = weatherData[city];
+            if (!cityData) return;
+            
+            const forecastContainer = document.getElementById('forecastContainer');
+            forecastContainer.innerHTML = '';
+            
+            cityData.forecast.forEach(day => {
+                const dayElement = document.createElement('div');
+                dayElement.className = 'forecast-day';
+                
+                // Tentukan kelas warna berdasarkan kondisi
+                let weatherClass = 'cloudy';
+                if (day.icon.includes('sun')) weatherClass = 'sunny';
+                if (day.icon.includes('rain') || day.icon.includes('showers')) weatherClass = 'rainy';
+                if (day.icon.includes('bolt')) weatherClass = 'stormy';
+                
+                dayElement.innerHTML = `
+                    <div class="day-name">${day.day}</div>
+                    <div class="day-date">${day.date}</div>
+                    <div class="day-icon">
+                        <i class="fas fa-${day.icon} ${weatherClass}"></i>
+                    </div>
+                    <div class="day-condition">${day.condition}</div>
+                    <div class="day-temp">${day.temp}°C</div>
+                `;
+                
+                forecastContainer.appendChild(dayElement);
+            });
+        }
+
+        // Fungsi untuk menampilkan kota-kota utama
+        function displayMajorCities() {
+            const citiesContainer = document.getElementById('citiesContainer');
+            citiesContainer.innerHTML = '';
+            
+            majorCities.forEach(city => {
+                const cityElement = document.createElement('div');
+                cityElement.className = 'city-card';
+                cityElement.addEventListener('click', () => {
+                    searchCity(city.name);
+                });
+                
+                // Tentukan kelas warna berdasarkan kondisi
+                let weatherClass = 'cloudy';
+                if (city.icon.includes('sun')) weatherClass = 'sunny';
+                if (city.icon.includes('rain') || city.icon.includes('showers')) weatherClass = 'rainy';
+                
+                cityElement.innerHTML = `
+                    <div class="city-header">
+                        <div class="city-name">${city.name}</div>
+                        <div class="city-temp">${city.temp}°C</div>
+                    </div>
+                    <div class="city-weather">
+                        <i class="fas fa-${city.icon} ${weatherClass}"></i>
+                        <span>${city.condition}</span>
+                    </div>
+                    <div class="city-details">
+                        <p><i class="fas fa-info-circle"></i> Klik untuk melihat detail cuaca</p>
+                    </div>
+                `;
+                
+                citiesContainer.appendChild(cityElement);
+            });
+        }
+
+        // Fungsi untuk mencari kota
+        function searchCity(cityName) {
+            const normalizedCityName = Object.keys(weatherData).find(
+                key => key.toLowerCase() === cityName.toLowerCase()
+            );
+            
+            if (normalizedCityName) {
+                updateCurrentWeather(normalizedCityName);
+                displayForecast(normalizedCityName);
+                
+                // Scroll ke bagian atas
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                showIpatNotification(`Kota "${cityName}" tidak ditemukan. Coba kota lain seperti Jakarta, Bandung, atau Surabaya.`);
+            }
+        }
+
+        // Fungsi untuk inisialisasi peta cuaca
+        function initWeatherMap() {
+            const mapContainer = document.querySelector('.map-container');
+            
+            // Buat elemen peta sederhana (simulasi)
+            const mapContent = document.createElement('div');
+            mapContent.style.width = '100%';
+            mapContent.style.height = '100%';
+            mapContent.style.backgroundImage = 'url(https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Indonesia_location_map.svg/800px-Indonesia_location_map.svg.png)';
+            mapContent.style.backgroundSize = 'contain';
+            mapContent.style.backgroundRepeat = 'no-repeat';
+            mapContent.style.backgroundPosition = 'center';
+            mapContent.style.opacity = '0.7';
+            
+            // Tambahkan marker untuk beberapa kota
+            const markers = [
+                { city: "Jakarta", top: "55%", left: "70%", condition: "cloudy" },
+                { city: "Bandung", top: "60%", left: "68%", condition: "sunny" },
+                { city: "Surabaya", top: "65%", left: "75%", condition: "sunny" },
+                { city: "Medan", top: "35%", left: "65%", condition: "rainy" },
+                { city: "Makassar", top: "55%", left: "82%", condition: "sunny" },
+                { city: "Bali", top: "68%", left: "78%", condition: "sunny" }
+            ];
+            
+            markers.forEach(marker => {
+                const markerElement = document.createElement('div');
+                markerElement.style.position = 'absolute';
+                markerElement.style.top = marker.top;
+                markerElement.style.left = marker.left;
+                markerElement.style.width = '20px';
+                markerElement.style.height = '20px';
+                markerElement.style.borderRadius = '50%';
+                markerElement.style.backgroundColor = getConditionColor(marker.condition);
+                markerElement.style.border = '2px solid white';
+                markerElement.style.boxShadow = '0 0 5px rgba(0,0,0,0.5)';
+                markerElement.style.cursor = 'pointer';
+                markerElement.title = marker.city;
+                
+                markerElement.addEventListener('click', () => {
+                    searchCity(marker.city);
+                });
+                
+                mapContainer.appendChild(markerElement);
+            });
+            
+            mapContainer.appendChild(mapContent);
+        }
+
+        // Fungsi untuk mendapatkan warna berdasarkan kondisi cuaca
+        function getConditionColor(condition) {
+            switch(condition) {
+                case 'sunny': return '#fbbc05';
+                case 'cloudy': return '#5f6368';
+                case 'rainy': return '#1a73e8';
+                case 'stormy': return '#ea4335';
+                default: return '#5f6368';
+            }
+        }
+
+        // Event listener untuk pencarian
+        document.getElementById('searchBtn').addEventListener('click', () => {
+            const cityInput = document.getElementById('citySearch');
+            if (cityInput.value.trim() !== '') {
+                searchCity(cityInput.value.trim());
+            }
+        });
+
+        document.getElementById('citySearch').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                const cityInput = document.getElementById('citySearch');
+                if (cityInput.value.trim() !== '') {
+                    searchCity(cityInput.value.trim());
+                }
+            }
+        });
+
+        // Inisialisasi aplikasi saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set tanggal saat ini
+            document.getElementById('currentDate').textContent = getCurrentDate();
+            
+            // Tampilkan data awal untuk Jakarta
+            updateCurrentWeather('Jakarta');
+            displayForecast('Jakarta');
+            displayMajorCities();
+            initWeatherMap();
+            
+            // Tambahkan efek loading singkat
+            setTimeout(() => {
+                document.body.style.animation = 'none';
+                showIpatNotification('Aplikasi Ramalan Cuaca Indonesia siap digunakan!');
+            }, 100);
+        });
+
+        // Simulasi update cuaca real-time (setiap 30 detik)
+        setInterval(() => {
+            // Update waktu saat ini
+            document.getElementById('currentDate').textContent = getCurrentDate();
+            
+            // Secara acak ubah sedikit data cuaca untuk simulasi perubahan
+            const cities = Object.keys(weatherData);
+            const randomCity = cities[Math.floor(Math.random() * cities.length)];
+            const cityData = weatherData[randomCity];
+            
+            // Ubah sedikit suhu (hanya ±1 derajat untuk simulasi)
+            const change = Math.random() > 0.5 ? 1 : -1;
+            const currentTemp = parseInt(document.getElementById('currentTemp').textContent);
+            const newTemp = currentTemp + change;
+            
+            // Update hanya jika kota yang sedang ditampilkan adalah kota yang diubah
+            const currentCity = document.getElementById('currentCity').textContent;
+            if (currentCity === randomCity) {
+                document.getElementById('currentTemp').textContent = `${newTemp}°C`;
+                document.getElementById('feelsLike').textContent = `${newTemp + 2}°C`;
+                
+                // Juga update di data utama untuk konsistensi
+                cityData.current.temp = newTemp;
+                cityData.current.feelsLike = newTemp + 2;
+                
+                // Tampilkan notifikasi bahwa data diperbarui
+                showIpatNotification(`Data cuaca untuk ${currentCity} diperbarui secara real-time`);
+            }
+        }, 30000); // Update setiap 30 detik
+        
+        // Tambahkan event listener untuk watermark ipat
+        document.querySelector('.ipat-watermark').addEventListener('click', () => {
+            showIpatNotification('Aplikasi ini dibuat dengan ❤️ oleh ipat - Frontend Developer');
+        });
+    </script>
+</body>
+</html>
